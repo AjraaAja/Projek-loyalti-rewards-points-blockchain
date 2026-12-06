@@ -91,7 +91,7 @@ contract LoyaltyRewardToken is ERC721 {
         uint256 jumlahLRT
     );
 
-        event PoinDitukar(
+    event PoinDitukar(
         address indexed customer,
         uint256 jumlahPoin
     );
@@ -170,6 +170,9 @@ contract LoyaltyRewardToken is ERC721 {
             "Nama merchant wajib diisi"
         );
 
+        // Simpan jumlah merchant sebelum perubahan
+        uint256 jumlahSebelumnya = listIdMerchant.length;
+
         daftarMerchant[_id] = Merchant({
             id: _id,
             nama: _nama,
@@ -177,6 +180,12 @@ contract LoyaltyRewardToken is ERC721 {
         });
 
         listIdMerchant.push(_id);
+
+        // INVARIANSI A: jumlah merchant naik tepat 1 (tidak pernah turun)
+        assert(listIdMerchant.length == jumlahSebelumnya + 1);
+
+        // INVARIANSI B: merchant tersimpan dengan ID yang benar
+        assert(daftarMerchant[_id].id == _id);
 
         emit MerchantDitambahkan(
             _id,
@@ -250,12 +259,18 @@ contract LoyaltyRewardToken is ERC721 {
             tokenId
         );
 
+        // INVARIANSI 1: NFT dimiliki customer yang dituju
+        assert(ownerOf(tokenId) == _customer);
+
 
         // ======================================
         // TOKEN ID BERIKUTNYA
         // ======================================
 
         nextTokenId++;
+
+        // INVARIANSI 2: counter naik tepat 1
+        assert(nextTokenId == tokenId + 1);
 
 
         // ======================================
@@ -279,8 +294,23 @@ contract LoyaltyRewardToken is ERC721 {
         listTokenIdReward.push(
             tokenId
         );
-        // Menambahkan saldo poin customer
+
+        // INVARIANSI 3: token terakhir di list = token yang baru dibuat
+        assert(listTokenIdReward[listTokenIdReward.length - 1] == tokenId);
+
+
+        // ======================================
+        // TAMBAH SALDO POIN CUSTOMER
+        // ======================================
+
+        // Kurung kurawal membatasi umur variabel (hindari Stack too deep)
+        {
+            uint256 saldoSebelumnya = saldoPoinCustomer[_customer];
             saldoPoinCustomer[_customer] += _jumlahLRT;
+
+            // INVARIANSI 4: saldo poin naik tepat sebesar reward
+            assert(saldoPoinCustomer[_customer] == saldoSebelumnya + _jumlahLRT);
+        }
 
 
         // ======================================
@@ -389,8 +419,17 @@ contract LoyaltyRewardToken is ERC721 {
             "Saldo poin tidak mencukupi"
         );
 
+        // Simpan saldo sebelum dikurangi
+        uint256 saldoSebelumnya = saldoPoinCustomer[msg.sender];
+
         // Mengurangi saldo poin customer
         saldoPoinCustomer[msg.sender] -= _jumlahPoin;
+
+        // INVARIANSI 5: saldo turun tepat sebesar poin yang ditukar
+        assert(saldoPoinCustomer[msg.sender] == saldoSebelumnya - _jumlahPoin);
+
+        // INVARIANSI 6: saldo baru benar-benar lebih kecil dari sebelumnya
+        assert(saldoPoinCustomer[msg.sender] < saldoSebelumnya);
 
         // Mencatat aktivitas penukaran
         emit PoinDitukar(
