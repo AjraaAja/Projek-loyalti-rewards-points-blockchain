@@ -1,6 +1,6 @@
 {
   "contractName": "LoyaltyRewardToken",
-  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
-  "network": "localhost",
-  "chainId": 31337
+  "address": "0x3Ff9F559B7F7254fD8310Db14805320f0eA0e710",
+  "network": "sepolia",
+  "chainId": 11155111
 }

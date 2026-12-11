@@ -12,9 +12,20 @@ from web3 import Web3
 # ==========================================
 st.set_page_config(page_title="Loyalty Reward System", page_icon="☕", layout="wide")
 
-RPC_URL = "http://127.0.0.1:8545"
+
+
+def get_secret(name, default=None):
+    """Baca dari st.secrets; kalau tidak ada, pakai nilai default (mode lokal)."""
+    try:
+        return st.secrets[name]
+    except Exception:
+        return default
+
+
+RPC_URL = get_secret("SEPOLIA_RPC_URL", "http://127.0.0.1:8545")
 PROJECT_DIR = Path(__file__).parent
 DEPLOYMENT_PATH = PROJECT_DIR / "deployment.json"
+ABI_PATH = PROJECT_DIR / "abi" / "LoyaltyRewardToken.json"
 MAX_PROBE = 500  # batas aman saat membaca array tanpa getter length
 ZERO = "0x0000000000000000000000000000000000000000"
 
@@ -172,30 +183,77 @@ wallet_component = components.component(
     name="loyalty_wallet", html=WALLET_HTML, css=WALLET_CSS, js=WALLET_JS
 )
 
+TX_HTML = """
+<div>
+<button id="send">Konfirmasi di MetaMask</button>
+<p id="txstatus">Klik tombol, lalu setujui di popup MetaMask.</p>
+</div>
+"""
+TX_JS = """
+export default function(component) {
+    const {data, parentElement, setTriggerValue} = component;
+    const button = parentElement.querySelector("#send");
+    const status = parentElement.querySelector("#txstatus");
+
+    async function send() {
+        try {
+            if (!window.ethereum) throw new Error("MetaMask tidak ditemukan.");
+            status.textContent = "Menunggu persetujuan di MetaMask...";
+            const hash = await window.ethereum.request({
+                method: "eth_sendTransaction",
+                params: [{from: data.from, to: data.to, data: data.data}],
+            });
+            status.textContent = "Terkirim: " + hash;
+            setTriggerValue("result", {id: data.id, hash: hash, error: ""});
+        } catch (error) {
+            status.textContent = "Dibatalkan atau gagal: " + error.message;
+            setTriggerValue("result", {id: data.id, hash: "", error: error.message});
+        }
+    }
+
+    button.addEventListener("click", send);
+    return () => button.removeEventListener("click", send);
+}
+"""
+tx_component = components.component(
+    name="loyalty_tx", html=TX_HTML, css=WALLET_CSS, js=TX_JS
+)
+
 # ==========================================
 # KONEKSI BLOCKCHAIN
 # ==========================================
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
 
 if not w3.is_connected():
-    st.error("Hardhat RPC tidak terhubung. Jalankan: npx hardhat node")
+    st.error("RPC tidak terhubung. Periksa SEPOLIA_RPC_URL di secrets, "
+             "atau jalankan `npx hardhat node` untuk mode lokal.")
     st.stop()
 
-if not DEPLOYMENT_PATH.exists():
-    st.error("deployment.json tidak ditemukan. Deploy kontrak dahulu.")
-    st.stop()
+NETWORK_NAME = {31337: "Hardhat Local", 11155111: "Sepolia Testnet"}.get(
+    w3.eth.chain_id, f"Chain {w3.eth.chain_id}"
+)
 
-with open(DEPLOYMENT_PATH) as f:
-    deployment = json.load(f)
+secret_address = get_secret("CONTRACT_ADDRESS")
+if secret_address:
+    CONTRACT_ADDRESS = Web3.to_checksum_address(secret_address)
+else:
+    if not DEPLOYMENT_PATH.exists():
+        st.error("deployment.json tidak ditemukan. Deploy kontrak dahulu.")
+        st.stop()
+    with open(DEPLOYMENT_PATH) as f:
+        deployment = json.load(f)
+    CONTRACT_ADDRESS = Web3.to_checksum_address(deployment["address"])
 
-CONTRACT_ADDRESS = Web3.to_checksum_address(deployment["address"])
+if ABI_PATH.exists():
+    abi_source = ABI_PATH
+else:
+    artifact_files = list((PROJECT_DIR / "artifacts" / "contracts").rglob("LoyaltyRewardToken.json"))
+    if not artifact_files:
+        st.error("ABI tidak ditemukan. Jalankan deploy (scripts/deploy.js) agar abi/LoyaltyRewardToken.json dibuat.")
+        st.stop()
+    abi_source = artifact_files[0]
 
-artifact_files = list((PROJECT_DIR / "artifacts" / "contracts").rglob("LoyaltyRewardToken.json"))
-if not artifact_files:
-    st.error("Artifact LoyaltyRewardToken tidak ditemukan. Jalankan: npx hardhat compile")
-    st.stop()
-
-with open(artifact_files[0]) as f:
+with open(abi_source) as f:
     ABI = json.load(f)["abi"]
 
 contract = w3.eth.contract(address=CONTRACT_ADDRESS, abi=ABI)
@@ -214,7 +272,7 @@ except Exception:
     st.write(f"Ukuran kode di alamat itu: {code_size} byte"
              + (" (kosong, tidak ada kontrak)" if code_size == 0 else ""))
     st.write("ABI dibaca dari:")
-    st.code(str(artifact_files[0]))
+    st.code(str(abi_source))
     st.info(
         "Perbaikan: jalankan `npx hardhat compile`, lalu "
         "`npx hardhat run scripts/deploy.js --network localhost`, "
@@ -305,7 +363,7 @@ st.markdown(
     '<h1>☕ Loyalty Reward System</h1>'
     '<p>Kelola merchant, customer, dan reward poin yang tercatat di smart contract.</p>'
     '</div><div>'
-    f'<span class="chip ok">● Hardhat Local</span>'
+    f'<span class="chip ok">● {NETWORK_NAME}</span>'
     f'<span class="chip">Chain {w3.eth.chain_id}</span>'
     f'<span class="chip">Block {w3.eth.block_number}</span>'
     '</div></div>',
@@ -331,18 +389,12 @@ if wallet and wallet.get("connected") and wallet.get("address"):
     try:
         wallet_chain = int(wallet["chainId"], 16)
         if wallet_chain != w3.eth.chain_id:
-            wallet_msg = ("warning", "Jaringan MetaMask berbeda dengan Hardhat RPC (Chain ID 31337).")
+            wallet_msg = ("warning", f"Jaringan MetaMask berbeda dengan RPC aplikasi. "
+                                     f"Pindah ke {NETWORK_NAME} (Chain ID {w3.eth.chain_id}).")
         else:
             address = Web3.to_checksum_address(wallet["address"])
-            can_sign = address in w3.eth.accounts
-            if can_sign:
-                wallet_msg = ("success", "Wallet berhasil terhubung.")
-            else:
-                wallet_msg = (
-                    "warning",
-                    "Akun ini tidak dikenali node Hardhat, jadi tidak bisa mengirim transaksi. "
-                    "Gunakan akun hasil import dari daftar Accounts di terminal `npx hardhat node`.",
-                )
+            can_sign = True  # transaksi ditandatangani MetaMask, bukan server
+            wallet_msg = ("success", "Wallet berhasil terhubung.")
     except (ValueError, TypeError):
         wallet_msg = ("error", "Chain ID wallet tidak valid.")
 
@@ -384,30 +436,82 @@ def log_tx(nama, status, tx_hash="-", detail=""):
 
 
 def send_transaction(nama_fungsi, function):
+    """Siapkan transaksi, lalu minta MetaMask menandatangani (tanpa private key di server)."""
     if not address:
         st.error("Hubungkan wallet terlebih dahulu.")
         return False
-    if not can_sign:
-        st.error("Akun MetaMask ini tidak dikenali node Hardhat. Import akun dari daftar Accounts Hardhat.")
+
+    try:
+        # build_transaction juga memperkirakan gas, jadi kalau kontrak akan menolak, errornya muncul di sini
+        built = function.build_transaction({"from": address})
+    except Exception as error:
+        st.error("Transaksi ditolak kontrak sebelum dikirim.")
+        st.caption(str(error))
+        log_tx(nama_fungsi, "Gagal", "-", str(error)[:120])
         return False
 
-    with st.status(f"Menunggu konfirmasi: {nama_fungsi} ...", expanded=True) as box:
-        try:
-            tx_hash = function.transact({"from": address}).hex()
-            receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
-            if receipt.status == 1:
-                box.update(label="Transaksi berhasil", state="complete")
-                st.code(tx_hash)
-                st.caption(f"Block {receipt.blockNumber} | Gas {receipt.gasUsed}")
-                log_tx(nama_fungsi, "Berhasil", tx_hash)
-                return True
-            box.update(label="Transaksi gagal", state="error")
-            log_tx(nama_fungsi, "Gagal", tx_hash)
-        except Exception as error:
-            box.update(label="Transaksi ditolak kontrak", state="error")
-            st.caption(str(error))
-            log_tx(nama_fungsi, "Gagal", "-", str(error)[:120])
-    return False
+    st.session_state.tx_counter = st.session_state.get("tx_counter", 0) + 1
+    st.session_state.pending_tx = {
+        "id": st.session_state.tx_counter,
+        "name": nama_fungsi,
+        "from": address,
+        "to": CONTRACT_ADDRESS,
+        "data": built["data"],
+    }
+    st.rerun()
+
+
+def render_pending_tx():
+    """Tampilkan hasil transaksi terakhir dan tombol konfirmasi MetaMask untuk transaksi yang menunggu."""
+    notice = st.session_state.pop("tx_notice", None)
+    if notice:
+        level, text, tx_hash = notice
+        getattr(st, level)(text)
+        if tx_hash:
+            st.code(tx_hash)
+            if w3.eth.chain_id == 11155111:
+                st.markdown(f"[Lihat di Sepolia Etherscan](https://sepolia.etherscan.io/tx/{tx_hash})")
+
+    pending = st.session_state.get("pending_tx")
+    if not pending:
+        return
+
+    with st.container(border=True):
+        st.markdown(f"**Transaksi menunggu: {pending['name']}**")
+        res = tx_component(
+            key=f"tx_{pending['id']}",
+            data=pending,
+            on_result_change=lambda: None,
+        )
+        if st.button("Batalkan", key=f"cancel_{pending['id']}"):
+            st.session_state.pending_tx = None
+            st.rerun()
+
+        result = getattr(res, "result", None)
+        if result:
+            st.session_state.pending_tx = None
+            if result.get("error"):
+                log_tx(pending["name"], "Gagal", "-", result["error"][:120])
+                st.session_state.tx_notice = ("error", "Transaksi dibatalkan atau gagal: " + result["error"], "")
+                st.rerun()
+            tx_hash = result["hash"]
+            with st.spinner("Menunggu transaksi dikonfirmasi di jaringan..."):
+                try:
+                    receipt = w3.eth.wait_for_transaction_receipt(tx_hash, timeout=240)
+                    ok = receipt.status == 1
+                except Exception as error:
+                    ok = False
+                    log_tx(pending["name"], "Timeout", tx_hash, str(error)[:120])
+            if ok:
+                log_tx(pending["name"], "Berhasil", tx_hash)
+                st.session_state.tx_notice = ("success", f"{pending['name']} berhasil.", tx_hash)
+            else:
+                log_tx(pending["name"], "Gagal", tx_hash)
+                st.session_state.tx_notice = ("error", f"{pending['name']} gagal atau belum terkonfirmasi.", tx_hash)
+            st.rerun()
+
+
+render_pending_tx()
 
 
 # ==========================================
@@ -424,9 +528,9 @@ if menu == "Dashboard":
 
     c1, c2, c3 = st.columns(3)
     with c1:
-        card("Status Blockchain", "Terhubung", "Hardhat RPC aktif")
+        card("Status Blockchain", "Terhubung", f"RPC aktif ({NETWORK_NAME})")
     with c2:
-        card("Chain ID", w3.eth.chain_id, "Jaringan lokal")
+        card("Chain ID", w3.eth.chain_id, NETWORK_NAME)
     with c3:
         card("Latest Block", w3.eth.block_number, "Blok terbaru")
 
@@ -450,7 +554,7 @@ if menu == "Dashboard":
 
     st.divider()
     st.subheader("Informasi Smart Contract")
-    st.write("Nama:", deployment["contractName"])
+    st.write("Nama:", "LoyaltyRewardToken")
     st.write("Alamat Kontrak:")
     st.code(CONTRACT_ADDRESS)
     st.write("Owner Kontrak:")
@@ -655,7 +759,7 @@ elif menu == "Wallet & Transaction":
         else:
             st.info("Wallet ini belum terdaftar sebagai customer.")
     else:
-        st.info("Hubungkan wallet yang berada di jaringan Hardhat untuk melihat informasi.")
+        st.info("Hubungkan wallet MetaMask untuk melihat informasi.")
 
     st.divider()
     st.subheader("Status Transaksi (sesi ini)")
@@ -668,4 +772,4 @@ elif menu == "Wallet & Transaction":
 # FOOTER
 # ==========================================
 st.divider()
-st.caption("Loyalty Reward System | Powered by Solidity, Hardhat & Web3.py")
+st.caption("Loyalty Reward System | Solidity, Hardhat, Web3.py & MetaMask")
