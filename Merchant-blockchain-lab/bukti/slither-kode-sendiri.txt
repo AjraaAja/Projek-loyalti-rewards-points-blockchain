@@ -1,0 +1,78 @@
+﻿'npx hardhat clean' running (wd: C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab)
+'npx hardhat clean --global' running (wd: C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab)
+slither : --- Logging error ---
+At line:1 char:3
++   slither . --filter-paths "node_modules" 2>&1 | Out-File -Encoding u ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (--- Logging error ---:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Traceback (most recent call last):
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\logging\__init__.py", line 1154, in emit
+    stream.write(msg + self.terminator)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u25c7' in position 27: character maps to <undefined>
+Call stack:
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Scripts\slither.exe\__main__.py", line 5, in <module>
+    sys.exit(main())
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\slither\__main__.py", line 815, in main
+    main_impl(all_detector_classes=detectors, all_printer_classes=printers)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\slither\__main__.py", line 936, in main_impl
+    ) = process_all(filename, args, detector_classes, printer_classes)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\slither\__main__.py", line 100, in process_all
+    compilations = compile_all(target, **vars(args))
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\crytic_compile.py", line 870, in compile_all
+    compilations.append(CryticCompile(target, **kwargs))
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\crytic_compile.py", line 279, in __init__
+    self._compile(**kwargs)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\crytic_compile.py", line 725, in _compile
+    self._platform.compile(self, **kwargs)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\platform\hardhat.py", line 213, in compile
+    detected_paths = self._get_hardhat_paths(base_cmd, kwargs)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\platform\hardhat.py", line 336, in _get_hardhat_paths
+    config_str = self._run_hardhat_console(base_cmd, print_paths)
+  File "C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab\.venv\Lib\site-packages\crytic_compile\platform\hardhat.py", line 381, in _run_hardhat_console
+    LOGGER.info("Problem executing hardhat: %s", stderr)
+Message: 'Problem executing hardhat: %s'
+Arguments: ('\u25c7 injected env (2) from .env\n\u25c7 injected env (0) from .env\n',)
+'npx hardhat compile --force' running (wd: C:\Users\nurra\OneDrive\Dokumen\Projek\Merchant-blockchain-lab)
+INFO:Detectors:
+Detector: incorrect-equality
+LoyaltyRewardToken.getReward(uint256) (contracts/rewardspoint.sol#353-382) uses a dangerous strict equality:
+	- reward.tokenId == 0 (contracts/rewardspoint.sol#369)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: timestamp
+Lock.constructor(uint256) (contracts/Lock.sol#13-21) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp < _unlockTime,Unlock time should be in the future) (contracts/Lock.sol#14-17)
+Lock.withdraw() (contracts/Lock.sol#23-33) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp >= unlockTime,You can't withdraw yet) (contracts/Lock.sol#27)
+LoyaltyRewardToken.getReward(uint256) (contracts/rewardspoint.sol#353-382) uses timestamp for comparisons
+	Dangerous comparisons:
+	- reward.tokenId == 0 (contracts/rewardspoint.sol#369)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: naming-convention
+Parameter LoyaltyRewardToken.daftarCustomerBaru(string)._nama (contracts/rewardspoint.sol#129) is not in mixedCase
+Parameter LoyaltyRewardToken.tambahMerchant(uint256,string)._id (contracts/rewardspoint.sol#156) is not in mixedCase
+Parameter LoyaltyRewardToken.tambahMerchant(uint256,string)._nama (contracts/rewardspoint.sol#157) is not in mixedCase
+Parameter LoyaltyRewardToken.berikanReward(address,uint256,string,uint256)._customer (contracts/rewardspoint.sol#202) is not in mixedCase
+Parameter LoyaltyRewardToken.berikanReward(address,uint256,string,uint256)._merchantId (contracts/rewardspoint.sol#203) is not in mixedCase
+Parameter LoyaltyRewardToken.berikanReward(address,uint256,string,uint256)._transactionId (contracts/rewardspoint.sol#204) is not in mixedCase
+Parameter LoyaltyRewardToken.berikanReward(address,uint256,string,uint256)._jumlahLRT (contracts/rewardspoint.sol#205) is not in mixedCase
+Parameter LoyaltyRewardToken.tukarPoin(uint256)._jumlahPoin (contracts/rewardspoint.sol#403) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: immutable-states
+Lock.owner (contracts/Lock.sol#9) should be immutable 
+Lock.unlockTime (contracts/Lock.sol#8) should be immutable 
+LoyaltyRewardToken.owner (contracts/rewardspoint.sol#12) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (19 contracts with 102 detectors), 15 result(s) found
