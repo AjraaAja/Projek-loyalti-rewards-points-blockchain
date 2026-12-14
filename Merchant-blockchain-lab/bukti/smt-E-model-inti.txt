@@ -1,0 +1,102 @@
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+  --> smt/LoyaltyRewardCore.sol:45:9:
+   |
+45 |         nextTokenId++;
+   |         ^^^^^^^^^^^^^
+
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+  --> smt/LoyaltyRewardCore.sol:53:13:
+   |
+53 |             saldoPoinCustomer[_customer] += _jumlahLRT;
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Overflow (resulting value larger than 2**256 - 1) check is safe!
+  --> smt/LoyaltyRewardCore.sol:30:41:
+   |
+30 |         assert(listIdMerchant.length == jumlahSebelumnya + 1);   // INVARIANSI A
+   |                                         ^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:30:9:
+   |
+30 |         assert(listIdMerchant.length == jumlahSebelumnya + 1);   // INVARIANSI A
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:31:9:
+   |
+31 |         assert(daftarMerchant[_id].id == _id);                   // INVARIANSI B
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:43:9:
+   |
+43 |         assert(pemilikToken[tokenId] == _customer);              // INVARIANSI 1
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Overflow (resulting value larger than 2**256 - 1) check is safe!
+  --> smt/LoyaltyRewardCore.sol:46:31:
+   |
+46 |         assert(nextTokenId == tokenId + 1);                      // INVARIANSI 2
+   |                               ^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:46:9:
+   |
+46 |         assert(nextTokenId == tokenId + 1);                      // INVARIANSI 2
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Underflow (resulting value less than 0) check is safe!
+  --> smt/LoyaltyRewardCore.sol:49:34:
+   |
+49 |         assert(listTokenIdReward[listTokenIdReward.length - 1] == tokenId); // INVARIANSI 3
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Out of bounds access check is safe!
+  --> smt/LoyaltyRewardCore.sol:49:16:
+   |
+49 |         assert(listTokenIdReward[listTokenIdReward.length - 1] == tokenId); // INVARIANSI 3
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:49:9:
+   |
+49 |         assert(listTokenIdReward[listTokenIdReward.length - 1] == tokenId); // INVARIANSI 3
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Overflow (resulting value larger than 2**256 - 1) check is safe!
+  --> smt/LoyaltyRewardCore.sol:54:52:
+   |
+54 |             assert(saldoPoinCustomer[_customer] == saldoSebelumnya + _jumlahLRT); // INVARIANSI 4
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:54:13:
+   |
+54 |             assert(saldoPoinCustomer[_customer] == saldoSebelumnya + _jumlahLRT); // INVARIANSI 4
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Underflow (resulting value less than 0) check is safe!
+  --> smt/LoyaltyRewardCore.sol:65:9:
+   |
+65 |         saldoPoinCustomer[msg.sender] -= _jumlahPoin;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Underflow (resulting value less than 0) check is safe!
+  --> smt/LoyaltyRewardCore.sol:66:49:
+   |
+66 |         assert(saldoPoinCustomer[msg.sender] == saldoSebelumnya - _jumlahPoin); // INVARIANSI 5
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:66:9:
+   |
+66 |         assert(saldoPoinCustomer[msg.sender] == saldoSebelumnya - _jumlahPoin); // INVARIANSI 5
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Info: CHC: Assertion violation check is safe!
+  --> smt/LoyaltyRewardCore.sol:67:9:
+   |
+67 |         assert(saldoPoinCustomer[msg.sender] < saldoSebelumnya);                // INVARIANSI 6
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

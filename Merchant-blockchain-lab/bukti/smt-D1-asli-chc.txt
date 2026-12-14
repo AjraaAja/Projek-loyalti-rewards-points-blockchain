@@ -1,0 +1,50 @@
+Warning: SMTChecker: 121 unsupported language feature(s). Enable the model checker option "show unsupported" to see all of them.
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:185:9:
+    |
+185 |         assert(listIdMerchant.length == jumlahSebelumnya + 1);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:188:9:
+    |
+188 |         assert(daftarMerchant[_id].id == _id);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:263:9:
+    |
+263 |         assert(ownerOf(tokenId) == _customer);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:273:9:
+    |
+273 |         assert(nextTokenId == tokenId + 1);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:299:9:
+    |
+299 |         assert(listTokenIdReward[listTokenIdReward.length - 1] == tokenId);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:312:13:
+    |
+312 |             assert(saldoPoinCustomer[_customer] == saldoSebelumnya + _jumlahLRT);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:429:9:
+    |
+429 |         assert(saldoPoinCustomer[msg.sender] == saldoSebelumnya - _jumlahPoin);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Warning: CHC: Assertion violation might happen here.
+   --> contracts/rewardspoint.sol:432:9:
+    |
+432 |         assert(saldoPoinCustomer[msg.sender] < saldoSebelumnya);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
